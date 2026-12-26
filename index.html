@@ -1,0 +1,373 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Productivity Dashboard</title>
+
+    <!-- Connect CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <h2>MySpace</h2>
+
+            <nav>
+                <a href="#" class="active">Dashboard</a>
+                <a href="#">My Tasks</a>
+                <a href="#">Daily Planner</a>
+                <a href="#">Habits</a>
+            </nav>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- WELCOME SECTION -->
+           <header>
+    <h1 id="greeting">Good day!</h1>
+    <p id="currentDate"></p>
+    <p>Let's make today productive.</p>
+    <button id="darkModeBtn">🌙 Dark Mode</button>
+          </header>
+
+
+            <!-- SUMMARY CARDS -->
+            <section class="summary">
+
+                <div class="card">
+                    <h3>Total Tasks</h3>
+                    <p>0</p>
+                </div>
+
+                <div class="card">
+                    <h3>Completed</h3>
+                    <p>0</p>
+                </div>
+
+                <div class="card">
+                    <h3>Pending</h3>
+                    <p>0</p>
+                </div>
+
+            </section>
+
+
+    <!-- TASK SECTION -->
+<section class="tasks">
+
+    <h2>My Tasks</h2>
+
+    <!-- DEADLINE SUMMARY -->
+
+<div class="deadline-summary">
+
+    <div class="deadline-card">
+        <h3>Due Today</h3>
+        <p id="dueTodayCount">0</p>
+    </div>
+
+    <div class="deadline-card">
+        <h3>Upcoming</h3>
+        <p id="upcomingCount">0</p>
+    </div>
+
+    <div class="deadline-card">
+        <h3>Overdue</h3>
+        <p id="overdueCount">0</p>
+    </div>
+
+</div>
+
+    <div class="task-input">
+
+        <input
+            type="text"
+            id="taskInput"
+            placeholder="What do you need to do?"
+        >
+
+        <select id="taskCategory">
+            <option value="Study">Study</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <select id="taskPriority">
+            <option value="Low">Low Priority</option>
+            <option value="Medium" selected>Medium Priority</option>
+            <option value="High">High Priority</option>
+        </select>
+
+        <input
+            type="date"
+            id="taskDueDate"
+>
+
+        <button id="addTaskBtn">Add Task</button>
+
+    </div>
+
+    <!-- TASK FILTERS -->
+
+    <div class="task-filters">
+
+        <select id="filterCategory">
+            <option value="All">All Categories</option>
+            <option value="Study">Study</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <select id="filterPriority">
+            <option value="All">All Priorities</option>
+            <option value="High">High Priority</option>
+            <option value="Medium">Medium Priority</option>
+            <option value="Low">Low Priority</option>
+        </select>
+
+    </div>
+
+    <!-- TASK SEARCH -->
+
+<div class="task-search">
+
+    <input
+        type="text"
+        id="taskSearch"
+        placeholder="Search for a task..."
+    >
+
+</div>
+
+    <div class="progress-section">
+
+        <h3>Daily Progress</h3>
+
+        <div class="progress-bar">
+            <div id="progressFill"></div>
+        </div>
+
+        <p id="progressText">0% completed</p>
+
+    </div>
+
+    <ul id="taskList">
+        <!-- Tasks will appear here -->
+    </ul>
+
+</section>
+
+           
+ <!-- DAILY GOAL SECTION -->
+
+<section class="daily-goal">
+    <h2>My Daily Goal 🎯</h2>
+
+    <p>How many tasks do you want to complete today?</p>
+
+    <input 
+        type="number" 
+        id="dailyGoalInput" 
+        placeholder="Enter your daily target"
+        min="1"
+    >
+
+    <button id="setGoalBtn">Set Goal</button>
+
+    <p id="dailyGoalText">Your daily goal has not been set yet.</p>
+    <div class="goal-progress">
+    <div id="goalProgressFill"></div>
+</div>
+
+<p id="goalProgressText">0% completed</p>
+</section>
+
+<!-- WEEKLY PRODUCTIVITY OVERVIEW -->
+
+<section class="weekly-overview">
+
+    <h2>Weekly Productivity 📊</h2>
+
+    <p>Track how many tasks you complete each day.</p>
+
+    <div class="weekly-chart" id="weeklyChart">
+
+        <div class="chart-item">
+            <div class="bar" id="mondayBar"></div>
+            <span>Mon</span>
+        </div>
+
+        <div class="chart-item">
+            <div class="bar" id="tuesdayBar"></div>
+            <span>Tue</span>
+        </div>
+
+        <div class="chart-item">
+            <div class="bar" id="wednesdayBar"></div>
+            <span>Wed</span>
+        </div>
+
+        <div class="chart-item">
+            <div class="bar" id="thursdayBar"></div>
+            <span>Thu</span>
+        </div>
+
+        <div class="chart-item">
+            <div class="bar" id="fridayBar"></div>
+            <span>Fri</span>
+        </div>
+
+        <div class="chart-item">
+            <div class="bar" id="saturdayBar"></div>
+            <span>Sat</span>
+        </div>
+
+        <div class="chart-item">
+            <div class="bar" id="sundayBar"></div>
+            <span>Sun</span>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CALENDAR SECTION -->
+
+<section class="calendar-section">
+
+    <h2>My Calendar 📅</h2>
+
+    <div class="calendar-header">
+
+        <button id="prevMonth">❮</button>
+
+        <h3 id="monthYear"></h3>
+
+        <button id="nextMonth">❯</button>
+
+    </div>
+
+    <div class="calendar-grid" id="calendarGrid">
+
+        <!-- Calendar days will appear here -->
+
+    </div>
+    <!-- SELECTED DATE TASKS -->
+
+<div class="selected-date-tasks">
+
+    <h3 id="selectedDateTitle">Select a date</h3>
+
+    <div class="scheduled-task-input">
+
+        <input
+            type="text"
+            id="scheduledTaskInput"
+            placeholder="Enter a task for this date"
+        >
+
+        <button id="addScheduledTaskBtn">
+            Add Task
+        </button>
+
+    </div>
+
+    <ul id="scheduledTaskList"></ul>
+
+</div>
+
+</section>
+
+<!-- ANALYTICS SECTION -->
+
+<section class="analytics-section">
+
+    <h2>My Productivity Analytics 📊</h2>
+
+    <p>Get an overview of your productivity.</p>
+
+    <div class="analytics-cards">
+
+        <div class="analytics-card">
+            <h3>Total Tasks</h3>
+            <p id="analyticsTotal">0</p>
+        </div>
+
+        <div class="analytics-card">
+            <h3>Completed Tasks</h3>
+            <p id="analyticsCompleted">0</p>
+        </div>
+
+        <div class="analytics-card">
+            <h3>Completion Rate</h3>
+            <p id="analyticsRate">0%</p>
+        </div>
+
+        <div class="analytics-card">
+            <h3>Scheduled Tasks</h3>
+            <p id="analyticsScheduled">0</p>
+        </div>
+
+    </div>
+
+    <div class="most-productive-day">
+
+        <h3>Most Productive Day 🏆</h3>
+
+        <p id="mostProductiveDay">No data available yet.</p>
+
+    </div>
+
+</section>
+
+<!-- HABIT TRACKER -->
+
+
+<section class="habits">
+
+    <h2>Daily Habits</h2>
+
+    <p class="habit-description">
+        Small steps make a big difference.
+    </p>
+
+    <div class="habit-input">
+
+        <input
+            type="text"
+            id="habitInput"
+            placeholder="Enter a new habit"
+        >
+
+        <button id="addHabitBtn">Add Habit</button>
+
+    </div>
+
+    <div class="habit-list" id="habitList">
+
+    </div>
+
+</section>
+
+        </main>
+
+    </div>
+
+    <!-- Connect JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+</html>
