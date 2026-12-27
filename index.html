@@ -16,29 +16,42 @@
     <div class="dashboard">
 
         <!-- SIDEBAR -->
-        <aside class="sidebar">
+        <button id="sidebarToggle">☰</button>
+        <button id="themeToggle">🎨</button>
+
+        <aside class="sidebar" id="sidebar">
 
             <h2>MySpace</h2>
 
-            <nav>
-                <a href="#" class="active">Dashboard</a>
-                <a href="#">My Tasks</a>
-                <a href="#">Daily Planner</a>
-                <a href="#">Habits</a>
+           <nav>
+              <a href="#dashboard" class="active">Dashboard</a>
+              <a href="#tasks">My Tasks</a>
+              <a href="#planner">Daily Planner</a>
+              <a href="#habits">Habits</a>
             </nav>
 
         </aside>
 
 
         <!-- MAIN CONTENT -->
-        <main class="main-content">
+         <div id="themePanel">
+         <h3>Choose Your Theme</h3>
+
+            <button class="themeOption" data-theme="pink">Pink 🌸</button>
+            <button class="themeOption" data-theme="purple">Purple 💜</button>
+            <button class="themeOption" data-theme="blue">Blue 💙</button>
+            <button class="themeOption" data-theme="green">Green 💚</button>
+           <button class="themeOption" data-theme="dark">Dark 🖤</button>
+</div>
+        <main class="main-content" id="dashboard">
+
 
             <!-- WELCOME SECTION -->
            <header>
-    <h1 id="greeting">Good day!</h1>
-    <p id="currentDate"></p>
-    <p>Let's make today productive.</p>
-    <button id="darkModeBtn">🌙 Dark Mode</button>
+             <h1 id="greeting">Good day!</h1>
+             <p id="currentDate"></p>
+             <p>Let's make today productive.</p>
+             <button id="darkModeBtn">🌙 Dark Mode</button>
           </header>
 
 
@@ -64,13 +77,19 @@
 
 
     <!-- TASK SECTION -->
-<section class="tasks">
+<section class="tasks" id="tasks">
 
     <h2>My Tasks</h2>
 
+    <!-- TASK NOTIFICATIONS -->
+
+     <div id="taskNotifications" class="task-notifications">
+
+     </div>
+
     <!-- DEADLINE SUMMARY -->
 
-<div class="deadline-summary">
+    <div class="deadline-summary">
 
     <div class="deadline-card">
         <h3>Due Today</h3>
@@ -113,6 +132,14 @@
         <input
             type="date"
             id="taskDueDate"
+>            
+
+        <select id="taskRepeat">
+            <option value="None">Does not repeat</option>
+            <option value="Daily">Daily</option>
+            <option value="Weekly">Weekly</option>
+            <option value="Monthly">Monthly</option>
+</select>    
 >
 
         <button id="addTaskBtn">Add Task</button>
@@ -138,6 +165,13 @@
             <option value="Low">Low Priority</option>
         </select>
 
+        <select id="sortTasks">
+           <option value="default">Default Order</option>
+           <option value="dueDate">Sort by Due Date</option>
+           <option value="priority">Sort by Priority</option>
+           <option value="alphabetical">Sort Alphabetically</option>
+        </select>
+
     </div>
 
     <!-- TASK SEARCH -->
@@ -149,6 +183,17 @@
         id="taskSearch"
         placeholder="Search for a task..."
     >
+
+
+    <button id="exportTasksBtn">Export Tasks</button>
+    <button id="downloadPDFBtn">Download Tasks as PDF</button>
+    <input
+    type="file"
+    id="importTasksInput"
+    accept=".json"
+>
+
+<button id="importTasksBtn">Import Tasks</button>
 
 </div>
 
@@ -246,7 +291,7 @@
 
 <!-- CALENDAR SECTION -->
 
-<section class="calendar-section">
+<section class="calendar-section" id="planner">
 
     <h2>My Calendar 📅</h2>
 
@@ -336,7 +381,7 @@
 <!-- HABIT TRACKER -->
 
 
-<section class="habits">
+<section class="habits" id="habits">
 
     <h2>Daily Habits</h2>
 

@@ -5,6 +5,10 @@ const taskInput = document.getElementById("taskInput");
 const addTaskBtn = document.getElementById("addTaskBtn");
 const taskList = document.getElementById("taskList");
 
+// TASK NOTIFICATIONS ELEMENT
+
+const taskNotifications = document.getElementById("taskNotifications");
+
 // DEADLINE SUMMARY ELEMENTS
 
 const dueTodayCount = document.getElementById("dueTodayCount");
@@ -15,6 +19,10 @@ const overdueCount = document.getElementById("overdueCount");
 
 const taskDueDate = document.getElementById("taskDueDate");
 
+// TASK REPEAT ELEMENT
+
+const taskRepeat = document.getElementById("taskRepeat");
+
 // TASK SEARCH ELEMENT
 
 const taskSearch = document.getElementById("taskSearch");
@@ -23,6 +31,11 @@ const taskSearch = document.getElementById("taskSearch");
 
 const filterCategory = document.getElementById("filterCategory");
 const filterPriority = document.getElementById("filterPriority");
+const sortTasks = document.getElementById("sortTasks");
+const exportTasksBtn = document.getElementById("exportTasksBtn");
+const downloadPDFBtn = document.getElementById("downloadPDFBtn");
+const importTasksBtn = document.getElementById("importTasksBtn");
+const importTasksInput = document.getElementById("importTasksInput");
 
 // TASK CATEGORY AND PRIORITY
 
@@ -33,44 +46,7 @@ const taskPriority = document.getElementById("taskPriority");
 
 const darkModeBtn = document.getElementById("darkModeBtn");
 
-
-// LOAD SAVED THEME
-
 let darkMode = localStorage.getItem("darkMode") === "true";
-
-
-// APPLY THEME
-
-function applyTheme() {
-
-    if (darkMode) {
-        document.body.classList.add("dark-mode");
-        darkModeBtn.textContent = "☀️ Light Mode";
-    } else {
-        document.body.classList.remove("dark-mode");
-        darkModeBtn.textContent = "🌙 Dark Mode";
-    }
-
-}
-
-
-// TOGGLE DARK MODE
-
-darkModeBtn.addEventListener("click", function() {
-
-    darkMode = !darkMode;
-
-    localStorage.setItem("darkMode", darkMode);
-
-    applyTheme();
-
-});
-
-
-// APPLY SAVED THEME WHEN PAGE LOADS
-
-applyTheme();
-
 
 // STORE TASKS
 
@@ -105,6 +81,7 @@ const task = {
     category: taskCategory.value,
     priority: taskPriority.value,
     dueDate: taskDueDate.value,
+    repeat: taskRepeat.value,
     completed: false,
     completedAt: null
 };
@@ -148,6 +125,43 @@ function displayTasks() {
         return categoryMatch && priorityMatch && searchMatch;
 
     });
+
+    // GET SORTING OPTION
+const sortOption = sortTasks.value;
+
+// SORT TASKS
+if (sortOption === "dueDate") {
+
+    filteredTasks.sort(function(a, b) {
+        return (a.dueDate || "9999-12-31").localeCompare(
+            b.dueDate || "9999-12-31"
+        );
+    });
+
+}
+
+else if (sortOption === "priority") {
+
+    const priorityOrder = {
+        High: 1,
+        Medium: 2,
+        Low: 3
+    };
+
+    filteredTasks.sort(function(a, b) {
+        return priorityOrder[a.priority || "Medium"] -
+               priorityOrder[b.priority || "Medium"];
+    });
+
+}
+
+else if (sortOption === "alphabetical") {
+
+    filteredTasks.sort(function(a, b) {
+        return a.text.localeCompare(b.text);
+    });
+
+}
 
     // SHOW MESSAGE IF NO TASKS MATCH
 
@@ -227,9 +241,46 @@ function completeTask(id) {
         task.completed = !task.completed;
 
         if (task.completed) {
+
             task.completedAt = getLocalDateKey(new Date());
+
+            // CREATE NEXT RECURRING TASK
+
+            if (task.repeat && task.repeat !== "None" && task.dueDate) {
+
+                const nextDate = new Date(task.dueDate + "T12:00:00");
+
+                if (task.repeat === "Daily") {
+                    nextDate.setDate(nextDate.getDate() + 1);
+                }
+
+                else if (task.repeat === "Weekly") {
+                    nextDate.setDate(nextDate.getDate() + 7);
+                }
+
+                else if (task.repeat === "Monthly") {
+                    nextDate.setMonth(nextDate.getMonth() + 1);
+                }
+
+                const nextTask = {
+                    id: Date.now(),
+                    text: task.text,
+                    category: task.category,
+                    priority: task.priority,
+                    dueDate: getLocalDateKey(nextDate),
+                    repeat: task.repeat,
+                    completed: false,
+                    completedAt: null
+                };
+
+                tasks.push(nextTask);
+
+            }
+
         } else {
+
             task.completedAt = null;
+
         }
 
     }
@@ -237,6 +288,149 @@ function completeTask(id) {
     displayTasks();
 }
 
+
+// EXPORT TASKS
+
+function exportTasks() {
+
+    const data = JSON.stringify(tasks, null, 4);
+
+    const blob = new Blob([data], {
+        type: "application/json"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "my-tasks-backup.json";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+// DOWNLOAD TASKS AS PDF
+
+function downloadTasksPDF() {
+
+    const printWindow = window.open("", "_blank");
+
+    let taskContent = "";
+
+    tasks.forEach(function(task) {
+
+        taskContent += `
+            <tr>
+                <td>${task.text}</td>
+                <td>${task.category || "Other"}</td>
+                <td>${task.priority || "Medium"}</td>
+                <td>${task.dueDate || "No deadline"}</td>
+                <td>${task.completed ? "Completed" : "Pending"}</td>
+            </tr>
+        `;
+
+    });
+
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>My Tasks</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 25px;
+                }
+
+                h1 {
+                    text-align: center;
+                    color: #d63384;
+                }
+
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                th, td {
+                    border: 1px solid #ccc;
+                    padding: 10px;
+                    text-align: left;
+                }
+
+                th {
+                    background: #fce4ec;
+                }
+            </style>
+        </head>
+        <body>
+            <h1>My Productivity Dashboard</h1>
+            <h2>Task List</h2>
+
+            <table>
+                <tr>
+                    <th>Task</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                </tr>
+                ${taskContent}
+            </table>
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+
+    printWindow.onload = function() {
+        printWindow.print();
+    };
+
+}
+
+// IMPORT TASKS
+
+function importTasks() {
+
+    const file = importTasksInput.files[0];
+
+    if (!file) {
+        alert("Please select a backup file.");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+
+        try {
+
+            const importedTasks = JSON.parse(event.target.result);
+
+            if (!Array.isArray(importedTasks)) {
+                throw new Error("Invalid backup file");
+            }
+
+            tasks = importedTasks;
+
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+
+            displayTasks();
+
+            alert("Tasks imported successfully!");
+
+        } catch (error) {
+
+            alert("Invalid backup file.");
+
+        }
+
+    };
+
+    reader.readAsText(file);
+}
 
 // DELETE TASK
 
@@ -338,6 +532,50 @@ function updateDeadlineSummary() {
 }
 
 
+// UPDATE TASK NOTIFICATIONS
+
+function updateTaskNotifications() {
+
+    const today = getLocalDateKey(new Date());
+
+    const dueToday = tasks.filter(function(task) {
+        return task.dueDate === today && !task.completed;
+    });
+
+    const overdue = tasks.filter(function(task) {
+        return task.dueDate &&
+               task.dueDate < today &&
+               !task.completed;
+    });
+
+    taskNotifications.innerHTML = "";
+
+    if (overdue.length > 0) {
+        taskNotifications.innerHTML += `
+            <p class="overdue-notification">
+                ⚠️ You have ${overdue.length} overdue task(s)!
+            </p>
+        `;
+    }
+
+    if (dueToday.length > 0) {
+        taskNotifications.innerHTML += `
+            <p class="today-notification">
+                📅 You have ${dueToday.length} task(s) due today!
+            </p>
+        `;
+    }
+
+    if (overdue.length === 0 && dueToday.length === 0) {
+        taskNotifications.innerHTML = `
+            <p class="success-notification">
+                🎉 You're all caught up with your deadlines!
+            </p>
+        `;
+    }
+
+}
+
 
 
 // UPDATE SUMMARY CARDS
@@ -372,6 +610,7 @@ function updateSummary() {
     displayWeeklyProgress();
     updateAnalytics();
     updateDeadlineSummary();
+    updateTaskNotifications();
 }
 
 
@@ -461,9 +700,15 @@ addTaskBtn.addEventListener("click", addTask);
 
 filterCategory.addEventListener("change", displayTasks);
 filterPriority.addEventListener("change", displayTasks);
+sortTasks.addEventListener("change", displayTasks);
 taskSearch.addEventListener("input", displayTasks);
+exportTasksBtn.addEventListener("click", exportTasks);
+downloadPDFBtn.addEventListener("click", downloadTasksPDF);
+importTasksBtn.addEventListener("click", function() {
+    importTasksInput.click();
+});
 
-
+importTasksInput.addEventListener("change", importTasks);
 // ENTER KEY EVENT
 
 taskInput.addEventListener("keypress", function(event) {
@@ -1075,3 +1320,201 @@ addScheduledTaskBtn.addEventListener("click", function() {
 
 displaySelectedDateTasks();
 displayTasks();
+
+// SCROLL TO TOP BUTTON
+
+const topButton = document.createElement("button");
+
+topButton.textContent = "↑";
+topButton.id = "topButton";
+
+document.body.appendChild(topButton);
+
+// SHOW BUTTON WHEN SCROLLING DOWN
+
+window.addEventListener("scroll", function() {
+
+    if (window.scrollY > 300) {
+        topButton.style.display = "block";
+    } else {
+        topButton.style.display = "none";
+    }
+
+});
+
+// SCROLL TO TOP WHEN CLICKED
+
+topButton.addEventListener("click", function() {
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+});
+
+// SIDEBAR TOGGLE
+
+const sidebar = document.getElementById("sidebar");
+const sidebarToggle = document.getElementById("sidebarToggle");
+
+// SHOW OR HIDE SIDEBAR
+
+sidebarToggle.addEventListener("click", function() {
+
+    sidebar.classList.toggle("show");
+
+    if (sidebar.classList.contains("show")) {
+        sidebarToggle.textContent = "×";
+    } else {
+        sidebarToggle.textContent = "☰";
+    }
+
+});
+
+// HIDE SIDEBAR WHEN SCROLLING
+
+window.addEventListener("scroll", function() {
+
+    sidebar.classList.remove("show");
+    sidebarToggle.textContent = "☰";
+
+});
+
+// HIDE SIDEBAR AFTER CLICKING A NAVIGATION LINK
+
+sidebar.querySelectorAll("nav a").forEach(function(link) {
+
+    link.addEventListener("click", function() {
+        sidebar.classList.remove("show");
+        sidebarToggle.textContent = "☰";
+    });
+
+});
+
+// THEME CUSTOMIZER
+
+const themeToggle = document.getElementById("themeToggle");
+const themePanel = document.getElementById("themePanel");
+const themeOptions = document.querySelectorAll(".themeOption");
+
+const themes = {
+    pink: {
+        primary: "#e8a1b5",
+        secondary: "#d77f9a",
+        background: "#fff0f5"
+    },
+
+    purple: {
+        primary: "#b39ddb",
+        secondary: "#9575cd",
+        background: "#f3e5f5"
+    },
+
+    blue: {
+        primary: "#90caf9",
+        secondary: "#64b5f6",
+        background: "#e3f2fd"
+    },
+
+    green: {
+        primary: "#a5d6a7",
+        secondary: "#81c784",
+        background: "#e8f5e9"
+    },
+
+    dark: {
+        primary: "#424242",
+        secondary: "#616161",
+        background: "#212121"
+    }
+};
+
+
+// APPLY THEME
+
+function applyTheme(themeName) {
+
+    const theme = themes[themeName] || themes.pink;
+
+    document.documentElement.style.setProperty(
+        "--primary-color", theme.primary
+    );
+
+    document.documentElement.style.setProperty(
+        "--secondary-color", theme.secondary
+    );
+
+    document.documentElement.style.setProperty(
+        "--background-color", theme.background
+    );
+
+    darkMode = themeName === "dark";
+
+    localStorage.setItem("darkMode", darkMode);
+
+    document.body.classList.toggle("dark-mode", darkMode);
+
+    darkModeBtn.textContent = darkMode
+        ? "☀️ Light Mode"
+        : "🌙 Dark Mode";
+
+    if (themeName !== "dark") {
+        localStorage.setItem("lastLightTheme", themeName);
+    }
+
+    localStorage.setItem("selectedTheme", themeName);
+}
+
+
+// OPEN THEME PANEL
+
+themeToggle.addEventListener("click", function() {
+    themePanel.classList.toggle("show");
+});
+
+
+// SELECT COLOUR THEME
+
+themeOptions.forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        const selectedTheme = button.dataset.theme;
+
+        applyTheme(selectedTheme);
+
+        themePanel.classList.remove("show");
+
+    });
+
+});
+
+
+
+// DARK MODE BUTTON
+
+darkModeBtn.addEventListener("click", function() {
+
+    if (darkMode) {
+
+        const previousTheme =
+            localStorage.getItem("lastLightTheme") || "pink";
+
+        applyTheme(previousTheme);
+
+    } else {
+
+        applyTheme("dark");
+
+    }
+
+});
+
+// LOAD SAVED THEME
+
+const savedTheme =
+    localStorage.getItem("selectedTheme") ||
+    (darkMode ? "dark" : "pink");
+
+applyTheme(savedTheme);
