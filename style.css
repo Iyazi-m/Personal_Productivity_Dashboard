@@ -221,14 +221,26 @@ body {
 
     .sidebar {
         width: 100%;
+        height: auto;
+        position: relative;
+        display: block;
     }
 
     .sidebar nav {
+        display: flex;
         flex-direction: row;
         flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .sidebar nav a {
+        display: block;
+        padding: 10px;
     }
 
     .main-content {
+        width: 100%;
         padding: 20px;
     }
 
@@ -239,6 +251,7 @@ body {
     .task-input {
         flex-direction: column;
     }
+
 }
 
 /* DAILY PROGRESS */
